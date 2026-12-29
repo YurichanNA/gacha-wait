@@ -31,7 +31,7 @@ const status = () => `ตั๋ว ${state().tickets} ใบ · การัน�
 function open() {
   clearTimeout(hideTimer);
   if ($('#gw').length) return $('#gw small').text(status());
-  $('body').append(`<div id="gw"><button class="gw-ball" aria-label="หมุนกาชา"></button>
+  $(document.documentElement).append(`<div id="gw"><button class="gw-ball" aria-label="หมุนกาชา"></button>
     <div class="gw-text" aria-live="polite"><div>แตะแคปซูลเพื่อสุ่ม</div><small>${status()}</small></div>
     <button class="gw-book" aria-label="สมุดสะสม">📖</button><button class="gw-x" aria-label="ปิด">✕</button></div>`);
 }
@@ -61,8 +61,23 @@ function book() {
     ctx().POPUP_TYPE.TEXT, '', { allowVerticalScrolling: true });
 }
 
+// ฝังสไตล์ไว้ในไฟล์นี้ เผื่อ style.css ไม่ถูกโหลด
+const CSS = `
+#gw{position:fixed;left:8px;right:8px;top:calc(60px + env(safe-area-inset-top,0px));bottom:auto;height:max-content;max-width:420px;margin:auto;z-index:31000;display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:40px 16px 16px 40px;background:var(--SmartThemeBlurTintColor,#2b2230);border:1px solid var(--SmartThemeBorderColor,#765);color:var(--SmartThemeBodyColor,#eee)}
+.gw-ball{flex:none;width:52px;height:52px;padding:0;border-radius:50%;border:2px solid #fff;cursor:pointer;background:linear-gradient(var(--gw,#ff7fab) 0 48%,#fff 48% 100%)}
+.gw-ball.spin{animation:gw .5s ease-in-out}
+@keyframes gw{30%{transform:rotate(-30deg)}65%{transform:rotate(30deg) scale(1.12)}}
+@media (prefers-reduced-motion:reduce){.gw-ball.spin{animation:none}}
+.gw-text{flex:1;min-width:0;line-height:1.35}
+.gw-x,.gw-book{background:none;border:0;color:inherit;font-size:20px;padding:6px;cursor:pointer}
+.gw-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0}
+.gw-cell{border:2px solid var(--gw);border-radius:14px;padding:8px 2px;font-size:12px}
+.gw-cell b{display:block;font-size:28px}
+`;
+
 jQuery(() => {
   const c = ctx();
+  $('head').append(`<style>${CSS}</style>`);
   let waiting = false;
   $('#extensionsMenu').append('<div id="gw_open" class="list-group-item flex-container flexGap5 interactable" tabindex="0">🎰 <span>ตู้กาชา</span></div>');
   $('#gw_open').on('click', open);
